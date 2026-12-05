@@ -50,13 +50,18 @@ English: [README.md](README.md)
 > 1. 重报采购清单——采购（11.5）
 > 2. 腾空房间——使用方（本周）
 
-包含叙事模式在内的完整三版对比见 [`examples/demo.md`](examples/demo.md)。
+短虚构示例见 [`examples/demo.md`](examples/demo.md)；另有两套基于公开授权真实长会（均遵循 W3C Software and Document License）的三模式完整实例：
 
-## 先读项目材料再动笔
+- **中文真实长会**：[`examples/w3c-chinese-ig-2019-05-11/`](examples/w3c-chinese-ig-2019-05-11/) — W3C Web 中文兴趣组小程序与快应用标准化研讨会（约 1.5 万字符、13 个议题）
+- **英文真实长会**：[`examples/w3c-ccg-2025-04-01/`](examples/w3c-ccg-2025-04-01/) — W3C CCG 例会 *Identity in AT Protocol*（约 66 KB、切 7 块处理）
+
+## 先读项目材料 + 长会防遗忘
 
 开始整理前，skill 会先去工作区里找和这次会议相关的材料，比如上一次纪要、PPT、申报书、术语表或进度记录。摸清项目背景和上次定过的事，写出来的纪要才不容易把专业叫法写歪，也能接上上下文；如果工作区里找不到，它会先问目录在哪，不会硬猜。
 
-输出语言跟着会议本身走：中文转录出中文纪要，英文转录出英文纪要。
+遇到 1–3 小时的超长会议（转录超过 1.5 万字），先跑 `scripts/prep_transcript.py` 自动清洗 `.docx`/`.srt`/`.md`/`.txt` 并切成约 1 万字一块（带 5 行重叠上下文）和 `manifest.md` 覆盖清单，逐块写“议题账本”再合并成稿，并专门回查后 1/3 场覆盖、关键数字与待确认项，防止长会虎头蛇尾。
+
+输出语言跟着会议本身走：中文转录出中文纪要，英文转录走 `references/en.md` 出英文纪要。
 
 ## 安装
 
@@ -85,14 +90,18 @@ cp -r meeting-minutes ~/.dsh/skills/meeting-minutes
 
 ```bash
 python -m pip install "python-docx>=1.0"
-python scripts/md2docx.py 草稿.md 成稿.docx --check            # 中文排版
-python scripts/md2docx.py notes.md out.docx --lang en --check  # 英文排版
+python scripts/md2docx.py 草稿.md 成稿.docx --check --lint --mode inductive  # 中文排版 + 内容自检
+python scripts/md2docx.py 草稿.md --lint-only --mode brief                   # 只跑内容自检
+python scripts/md2docx.py notes.md out.docx --lang en --check                # 英文排版
+python scripts/prep_transcript.py 录音原文.docx                               # 超长转录清洗与切块
 ```
 
-加上 `--check` 后，脚本会重新打开生成的 docx，逐段核对字体、字号、固定行距、首行缩进、段距和强调色，只要有一处不符就以非零状态码退出。
+- `--check` 会重新打开生成的 docx，逐项核对 A4 纸张、页边距、Word 导航窗格大纲级别（`w:outlineLvl`）、字体、字号、固定行距、首行缩进、段距和强调色，有一处不符就以非零状态码退出。
+- `--lint` 是只读内容自检（不自动改字、不打分、不测已被否证的句长方差），可定位公文腔、实测高危 AI 腔、加粗超 10 处、归纳模式称谓残留、总结模式超长，并汇总全部“待确认”项供人工核销。
 
 ## 默认排版规格
 
+- **页面与导航**：A4（210 × 297 mm），上下边距 25.4 mm、左右 31.8 mm；一/二级标题写入 `w:outlineLvl` 与“与下段同页”，Word 打开即可用左侧导航窗格跳转。
 - **中文（`--lang zh`，默认）**：正文宋体 12pt、西文 Times New Roman、固定行距 28 磅、首行缩进 2 字符；主标题和一级标题黑体 16pt 加粗，二级标题黑体 14pt 加粗。
 - **英文（`--lang en`）**：全篇 Times New Roman、无首行缩进、段后 6pt，行距和字号与中文版一致。
 - **两级强调**：`**重点**` 渲染为黑色加粗，`==更重点==` 渲染为蓝色加粗（`#0000FF`），只在影响后续决策的条款上使用。
@@ -107,14 +116,21 @@ python scripts/md2docx.py notes.md out.docx --lang en --check  # 英文排版
 
 ```text
 meeting-minutes/
-├── SKILL.md                     # 模式定义、写作规则、工作流与英文速查
+├── SKILL.md                     # 模式定义、写作规则与长会防遗忘工作流
 ├── references/
-│   ├── modes.md                 # 三模式判据、正反例与模式间改写
-│   ├── writing.md               # 去公文腔、对事不对人等写作检查清单
+│   ├── modes.md                 # 三模式判据、正反例、逐页打磨与模式间改写
+│   ├── writing.md               # 实测去 AI 腔白名单、禁令刹车层、公文腔与人事分寸
 │   ├── transcription.md         # 音频转文字的四条路线与命令备查
-│   └── docx-format.md           # Word 格式规范与脚本支持的 Markdown 语法
-├── scripts/md2docx.py           # Markdown 转 docx 脚本（仅依赖 python-docx）
-└── examples/demo.md             # 同一段转录的三种输出示例
+│   ├── docx-format.md           # A4/大纲格式规范、支持语法、`--check` 与 `--lint`
+│   └── en.md                    # 英文会议完整操作指南
+├── scripts/
+│   ├── prep_transcript.py       # 转录体量体检、.docx/.srt 清洗与超长会议切块
+│   └── md2docx.py               # Markdown 转 A4 docx、格式校验与只读内容自检
+├── tests/test_scripts.py        # 脚本自动化测试
+└── examples/
+    ├── demo.md                  # 短虚构转录的三种模式示例
+    ├── w3c-chinese-ig-2019-05-11/ # 真实中文公开授权长会三模式完整实例
+    └── w3c-ccg-2025-04-01/      # 真实英文公开授权长会三模式完整实例
 ```
 
 ## 注意事项
@@ -125,4 +141,4 @@ meeting-minutes/
 
 ## 许可
 
-MIT 协议。示例中的人名、单位、项目名称和数字均为虚构。
+MIT 协议。`examples/demo.md` 中的人名、单位、项目名称和数字均为虚构；`examples/w3c-*/` 下的两套真实长会示例改编自 W3C 公开归档记录，遵循 W3C Software and Document License（署名与出处见各自目录的 README）。

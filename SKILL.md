@@ -1,13 +1,15 @@
 ---
 name: meeting-minutes
-description: 把会议录音文字稿和笔记整理成正式会议纪要（中英文会议都支持，输出语言跟随输入）。三种输出：叙事（留讨论过程与人物，内部存档）、归纳（零人名，问题→改法→做法，默认，送审用）、总结（编号清单，只要重点与待办）。触发词：会议纪要、整理会议记录、会议总结、会议摘要、待办清单、meeting minutes、meeting notes、action items。
+description: 把会议录音文字稿和笔记整理成正式会议纪要（中英文会议都支持，输出语言跟随输入；支持 1–3 小时超长转录防遗忘切块与只读内容自检）。三种输出：叙事（留讨论过程与人物，内部存档）、归纳（零人名，问题→改法→做法，默认，送审用）、总结（编号清单，只要重点与待办）。触发词：会议纪要、整理会议记录、会议总结、会议摘要、待办清单、meeting minutes、meeting notes、action items。
 ---
 
 # 会议纪要
 
+> **English meetings:** Read `references/en.md` for the full English operating guide and formatting flags (`--lang en`).
+
 ## 一、先定模式
 
-三模式不是三个模板，是同一份材料的三个压缩层级：**叙事留过程，归纳留结论，总结留行动**。事实层共用一套规则，差别只在"保留什么"。
+三模式不是三个模板，是同一份材料的三个压缩层级：**叙事留过程，归纳留结论，总结留行动**。事实层共用一套规则，差别只在“保留什么”。
 
 | 模式 | 给谁 | 留什么 | 篇幅 |
 |---|---|---|---|
@@ -18,25 +20,23 @@ description: 把会议录音文字稿和笔记整理成正式会议纪要（中�
 判定：
 
 - 用户没说 → **归纳**
-- 出现"记下过程""谁说了什么""留档" → 叙事
-- 出现"总结一下""只要重点""列个清单""有哪些待办" → 总结
+- 出现“记下过程”“谁说了什么”“留档” → 叙事
+- 出现“总结一下”“只要重点”“列个清单”“有哪些待办” → 总结
 - 拿不准且返工代价高时，一句话问清楚，不猜两遍
 
 ## 二、语言：输入什么语言，输出什么语言
 
-- **中文会** → 中文纪要，按本文的中文规范写。
-- **英文会** → 英文纪要，结构不变；别套中文公文腔，也别写英文的 AI 腔（`Furthermore/Moreover` 堆砌、`In conclusion` 收尾、每段等长）。
+- **中文会** → 中文纪要，按本文规范写，排版走 `--lang zh`（默认）。
+- **英文会** → 读 `references/en.md`，排版走 `--lang en`（全篇 Times New Roman、不缩进、段后 6pt）。
 - **中英混合** → 按主要语言写，专有名词保留原文。
-
-排版跟着语言走：中文用 `--lang zh`（默认），英文用 `--lang en`。英文模式下标题与正文都是 Times New Roman，不首行缩进、段后 6pt。
 
 ## 三、通用原则（三模式都适用）
 
-1. **只写会上说过的**。不补全、不推断未讨论的决议；数字、金额、日期、人名以转录为准，拿不准就标"待确认"。
+1. **只写会上说过的**。不补全、不推断未讨论的决议；数字、金额、日期、人名以转录为准，拿不准或口径冲突就标“待确认”。
 2. **对事直说，对人留面**。材料、方案的问题直接写，不弱化；针对个人的批评去掉人名，落到事上。
-3. **按主题，不按时间**。3–9 个主题，散落的对话归到对应主题下。
-4. **强调不均匀**。真正重要的才加粗，两级：`**…**`＝加粗黑色（重点），`==…==`＝加粗蓝色（更重点）。总量少而精。
-5. **去 AI 腔**。不用"进行了X""系统梳理了""首先/其次/最后"，不写"值得注意的是"这类零主语评论，句长段长不齐。清单见 `references/writing.md`。
+3. **按主题，不按时间**。3–9 个主题（逐页评审会可按材料页序分组），散落的对话归到对应主题下。
+4. **强调克制、不均匀**。真正改变后续动作的才加粗，两级：`**…**`＝加粗黑色（重点），`==…==`＝加粗蓝色（更重点）。正文总量一般 ≤10 处。
+5. **实测驱动去 AI 腔，严守禁令刹车**。删公文腔、翻案腔、段首零主语评论、空转冒号、戏剧破折号和典型翻译腔五式；**禁止为了“像人写”硬调句长、强行拆段、补口语虚词或删掉限定词**。白名单与禁令清单见 `references/writing.md`。
 
 ## 四、三种骨架
 
@@ -54,15 +54,17 @@ description: 把会议录音文字稿和笔记整理成正式会议纪要（中�
 
 ## 三、后续工作
 **事项：** 动作（谁、何时）
+
+**待确认：** 会上未拍板、口径打架或需会后核实的项（无则省）
 ```
 
-有人物、有过渡（"翻到第 12 页时"），关键原话用引号。目的：三个月后回看，知道当时为什么这么定。
+有人物、有过渡（“翻到第 12 页时”），关键原话用引号。目的：三个月后回看，知道当时为什么这么定。
 
 ### 归纳（默认）
 
-骨架同上，但「二、讨论要点」每条写成 **问题 → 结论 → 做法**，零人名、零职称、零内部代号。目的：拿到就能照着改。
+骨架同上，但「二、讨论要点」每条写成 **问题 → 结论 → 做法**，零人名、零职称、零内部代号（主标题可按需要保留外部指导标注）。目的：拿到就能照着改。
 
-会议是逐页、逐节给意见（打磨会、评审会）时，不必另起格式：主题按材料页序排，每节标题写清位置（`### 5. 第 5–7 页 方案概述`），段内仍按"现状 → 结论 → 改法"写。写法细则见 `references/modes.md`。
+会议是逐页、逐节给意见（打磨会、评审会）时，主题按材料页序排，每节标题写清位置（`### 5. 第 5–7 页 方案概述`），段内仍用自然句串起“现状 → 结论 → 改法”，不机械贴标签。细则见 `references/modes.md`。
 
 ### 总结
 
@@ -76,85 +78,52 @@ description: 把会议录音文字稿和笔记整理成正式会议纪要（中�
 1. 动作——责任人（时间）
 ```
 
-每条一句话，动词或判断开头；没责任人就写"待定"。不写概要、不写过程、不再分小标题。用户只要在聊天里看，就直接贴出来；要文件再生成 docx。
+每条一句话，动词或判断开头；没责任人就写“待定”。不写概要、不写过程、不再分小标题。用户只要在聊天里看，就直接贴出来；要文件再生成 docx。
 
 ## 五、工作流
 
-0. **先摸背景，别直接写**：动手前先在工作区里翻这个会议和项目的材料——上一次纪要、项目文档、方案/PPT、术语表、进度记录。搞清楚这个项目在做什么、上次会定了什么、哪些叫法是对的，写出来的纪要才会用对术语、接得上上下文。找不到就先问一句项目在哪个目录。
-1. **看材料**：有转录以转录为准，笔记补漏；只有笔记就在开头注明"据笔记整理"；**只有音频没有文字**，先按 `references/transcription.md` 选一条转写路。缺责任人、截止时间等关键项就问，不编。
-1. **读透**：先通读转录理解来龙去脉，再对照材料（PPT、申报书、方案）核术语、地名、数据，不只凭笔记硬写。
-2. **边读边抽**：标四类——结论与判断、问题、动作与责任人、跑题（删）。
-3. **成稿**：按模式骨架写 md，语法见 `references/docx-format.md`。
-4. **自检**：过一遍 `references/writing.md` 的清单，改完再读一遍。
-5. **出 docx**：`python scripts/md2docx.py 草稿.md 成稿.docx --check`，一次生成并验格式；英文稿加 `--lang en`（需 python-docx，无 pandoc、无 LibreOffice）。
-6. **命名与存放**：`{日期}_{主题}_纪要.docx`，有外部专家时在主题里标注"（X老师指导）"；存到用户指定目录，没指定就存当前目录。
+> 脚本路径统一写 `<SKILL_DIR>/scripts/...`（即本技能目录），不要假设当前工作目录在技能目录内。
+
+0. **先摸背景，别直接写**：动手前先在工作区翻本次会议与项目的材料——上一次纪要、项目文档、方案/PPT、术语表、进度记录。摸清项目在做什么、上次会定了什么、哪些叫法是对的，再动笔。找不到就先问一句项目在哪个目录。
+1. **验材料与测体量**：
+   - 有转录以转录为准，笔记补漏；只有笔记在开头注明“据笔记整理”；**只有音频没有文字**，先按 `references/transcription.md` 选转写路线。
+   - 拿到 `.txt` / `.md` / `.srt` / `.docx` 录音原文后，先跑预处理脚本测字数（顺便清洗 `.docx`/`.srt`）：
+     ```bash
+     python <SKILL_DIR>/scripts/prep_transcript.py <录音原文>
+     ```
+2. **读透与提取（短会直读 / 长会强制分段防遗忘）**：
+   - **短会（≤1.5 万字）**：通读全文，对照 PPT/申报书核术语、地名、数据，标出四类——结论与判断、问题、动作与责任人、跑题（删）。
+   - **长会（>1.5 万字，通常 1–3 小时录音）**：`prep_transcript.py` 会自动把原文按约 1 万字一块（带 5 行重叠）切进临时目录并生成 `manifest.md`。**严禁凭一次粗读硬写成稿**，必须按以下三步走：
+     1. **逐块建“议题账本”**：每读完一块，把该块里的 `[议题/页码 | 现状与原话 | 结论/改法 | 关键数字与日期 | 分歧或待确认]` 落成精简笔记，并在 `manifest.md` 标记已读。
+     2. **按主题合拢成稿**：全部块读完后再归并同议题条目，剔除寒暄与隔壁/跑题内容，对照项目材料统一术语与口径。
+     3. **三项防遗漏回查**：成稿后回查所有块——**(a) 全部页码或议题段是否覆盖（尤其最后 1/3 场）(b) 数字、金额、日期、截止时间是否全部落盘且前后一致 (c) 所有待办与悬而未决项是否收进「三、后续工作」**。确认无误后删除临时切块目录。
+3. **按骨架成稿**：写 Markdown 草稿，语法见 `references/docx-format.md`。缺责任人、截止时间或数据口径打架时，写进 `**待确认：**` 显性列出，不脑补。
+4. **双层自检（机械 lint + 人工规则核对）**：
+   - 先过 `references/writing.md` 的白名单与禁令层；
+   - 再用脚本跑只读内容自检（查公文腔、实测高危 AI 腔、加粗超标、归纳模式称谓残留，并汇总待确认项）：
+     ```bash
+     python <SKILL_DIR>/scripts/md2docx.py 草稿.md --lint-only --mode inductive
+     ```
+   - 按命中项做**最小改动**（不顺手重写未命中句，不破坏信息守恒），改完复核一遍。
+5. **出 docx 并验格式**：
+   ```bash
+   python <SKILL_DIR>/scripts/md2docx.py 草稿.md 成稿.docx --check --lint --mode inductive
+   ```
+   一次生成 A4 排版 + Word 导航大纲 + 格式逐段校验（仅依赖 `python-docx`，无 pandoc、无 LibreOffice）；英文稿加 `--lang en`。
+6. **命名与存放**：`{日期}_{主题}_纪要.docx`，有外部专家时在主题里标注“（X老师指导）”；存到用户指定目录，没指定就存当前目录。
 
 ## 六、边界
 
 - 不做语音转写，从文本开始；音频怎么变文字见 `references/transcription.md`。
-- 不承诺零人工：人名、数字、金额、日期必须有人过一遍。
+- 不承诺零人工：人名、数字、金额、日期和 `待确认` 项必须有人过一遍。
 - 不写成宣传稿：不给没讨论过的成绩下评价。
 
 ## 七、参考
 
-- `references/modes.md` — 三模式判据、好例坏例、模式间改写
-- `references/writing.md` — 去 AI 腔清单、公文腔对照、人事分寸
+- `references/modes.md` — 三模式判据、好例坏例、逐页打磨与模式间改写
+- `references/writing.md` — 实测去 AI 腔白名单、禁令刹车层、公文腔对照、人事分寸
 - `references/transcription.md` — 音频怎么变文字：四条路、选型表、交接格式
-- `references/docx-format.md` — docx 格式规范、脚本能认的 md 语法、`--check` 用法
-- `scripts/md2docx.py` — 生成脚本，只依赖 python-docx
-
----
-
-## English quick reference
-
-Turn a meeting transcript into formal minutes. Output language follows the meeting language; this section is the full operating guide for English meetings.
-
-### Modes
-
-| Mode | Audience | Keeps | Length |
-|---|---|---|---|
-| narrative | internal archive, handover | who raised what, who pushed back, how it was decided | 10–20% of transcript |
-| inductive (default) | review, revision checklist | problem → fix → action, zero names | 8–15% |
-| brief | chat thread, personal todo | numbered conclusions + action items | ≤400 words, 5–15 items |
-
-Pick: nothing specified → inductive; "archive / who said what" → narrative; "summary / just the points / action items" → brief.
-
-### Rules
-
-1. **Only what was said.** No invented decisions, dates, owners, or numbers. Flag uncertain items as "to confirm".
-2. **Hard on the work, soft on the person.** State problems with the material plainly; remove names when criticizing people.
-3. **By topic, not by timeline.** 3–9 topics; fold scattered remarks into the matching topic.
-4. **Bold sparingly, two levels.** `**text**` = black bold; `==text==` = blue bold (#0000FF). If everything is bold, nothing is.
-5. **No AI tone.** No `Furthermore/Moreover` stacking, no `In conclusion`, no "it is worth noting that", no uniform paragraph lengths.
-
-### Structure
-
-```markdown
-# Project — Meeting topic (date)
-
-## Summary
-2–3 sentences: why it met, where it landed
-
-## Discussion
-### 1. Topic
-problem → decision → action (inductive); who raised → who pushed → conclusion (narrative)
-
-## Next steps
-**Action:** verb-first, owner, date
-```
-
-Brief mode: `# Meeting (date)` + `## Key points` (numbered) + `## Next steps` (numbered, owner in parentheses).
-
-### Workflow
-
-0. **Find the project first.** Search the workspace for previous minutes, decks, terminology and progress notes. Knowing what the project is doing and what the last meeting settled is what makes the minutes use the right terms. If you cannot find that context, ask which folder the project lives in.
-1. Read the full transcript before drafting; check names, numbers and terms against source material.
-2. Mark conclusions, problems, actions/owners, and off-topic material to drop.
-3. Draft in the chosen mode's structure.
-4. Self-check against the five rules; read it once more.
-5. Export: `python scripts/md2docx.py draft.md out.docx --lang en --check` (needs `python-docx` only).
-6. Name it `{date}_{topic}_minutes.docx`; save where the user asks, default current directory.
-
-### Formatting
-
-`--lang en`: Times New Roman throughout, no first-line indent, 6pt after paragraphs, exact 28pt line spacing, 12pt body, 16pt/14pt bold headings. `--lang zh` (default) adds Chinese fonts and a 2-character first-line indent.
+- `references/docx-format.md` — A4/大纲格式规范、脚本认的 md 语法、`--check` 与 `--lint` 用法
+- `references/en.md` — 英文会议完整操作指南（English quick reference）
+- `scripts/prep_transcript.py` — 转录体量体检、`.docx`/`.srt` 清洗与超长会议切块
+- `scripts/md2docx.py` — 生成 A4 docx、格式校验与只读内容自检（仅依赖 `python-docx`）

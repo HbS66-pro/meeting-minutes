@@ -9,10 +9,16 @@ out/
 *.md.bak
 ~$*
 
-# 转录原文，含真实姓名
+# 转录原文与临时切块，含真实姓名，绝不入库
 *转录*
 *录音*
+*_clean.txt
+_chunks_*/
 transcripts/
+
+# 本地发布辅助与隐私屏蔽词表
+*-发布/
+blocklist.local.txt
 
 __pycache__/
 *.pyc

@@ -36,8 +36,8 @@
 
 选型：
 
-- 模型体积：base 141 MB / small 464 MB / medium 1.46 GB / large-v3 2.95 GB。
-- **16 GB 内存的机器别碰 large-v3**：模型加运行内存要吃掉好几个 GB，CPU 上实测约 3 倍音频时长。
+- 模型体积：tiny 75 MB / base 141 MB / small 466 MB / medium 1.5 GB / large-v3 2.9 GB。
+- **16 GB 内存的无独显机器别碰 large-v3**：模型加运行内存要吃掉好几个 GB，CPU 上实测约 3 倍音频时长。
 - 中文会议从 `small` 起步，术语错得多再上 `medium`；先拿 10 分钟片段试跑，再跑整场。
 - 另有 VoiceStudio 这类整套语音套件（GitHub，安装约 10 GB，转写底层也是 faster-whisper）：为了转写不值得装，它的卖点是克隆与配音，且吃 NVIDIA 显卡。
 
@@ -66,7 +66,7 @@ with open("会议.txt", "w", encoding="utf-8") as f:
 
 适合临时会议、没有电脑在手、内容不宜上传第三方云盘（手机本地转写）。缺点是分段和说话人标注通常很粗，需要人工过一遍。
 
-### D Windows-MCP 驱动 GUI（最后手段）
+### D 桌面自动化驱动 GUI（最后手段）
 
 有些工具只有界面没有导出（剪映的自动字幕、某些会议软件的回放、没有网页入口的桌面客户端）：
 
@@ -86,11 +86,11 @@ with open("会议.txt", "w", encoding="utf-8") as f:
 | 批量、反复跑 | B 本地 | 脚本化，可排队 |
 | 只有手机 | C 手机转写存 md | 零环境 |
 | 平台已有字幕 | 直接下字幕 | 最省力 |
-| 只有 GUI 工具 | D Windows-MCP | 一次性 |
+| 只有 GUI 工具 | D 桌面自动化 | 一次性 |
 
 ## 四、交接格式（本 skill 的输入约定）
 
-不管走哪条路，转写稿整理成下面这样再交给纪要环节：
+不管走哪条路，转写稿整理成下面这样再交给纪要环节（若导出的是 `.docx` 或 `.srt`，可直接跑 `python <SKILL_DIR>/scripts/prep_transcript.py <文件>` 自动清洗成纯文本，超过 1.5 万字还会自动切块防遗忘）：
 
 1. **UTF-8 纯文本，一行一段，空行分段**——生成脚本按行取段。
 2. **说话人标注**：`说话人1：……`，开头先列身份对照（谁是谁）；不确定写"参会者"。归纳模式可以不要，叙事模式必须有。
@@ -139,9 +139,7 @@ whisper 会议.wav --model small --language zh --output_format srt
 whisper 会议.wav --model small --language en --output_format txt
 ```
 
-**体积参考**：tiny 75 MB / base 141 MB / small 466 MB / medium 1.5 GB / large-v3 2.9 GB。中文会议 `small` 起步，先跑 10 分钟片段试。
-
-**常见坑**：首次运行会下载模型，看着像卡住；CPU 上 large 系列慢到不可用；`.srt` 断句按显示切、不按语义，做纪要前先合句；同音错字（人名、项目代号、专业术语）必须对照材料核。
+**常见坑**：模型体积见第二节选型表；首次运行会下载模型，看着像卡住；CPU 上 large 系列慢到不可用；`.srt` 断句按显示切、不按语义，做纪要前先合句（或交 `prep_transcript.py` 清洗）；同音错字（人名、项目代号、专业术语）必须对照材料核。
 
 ## 七、来源
 

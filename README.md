@@ -50,13 +50,18 @@ Speaker 3: Fine, I will clear the room.
 > 1. Resubmit procurement list — Procurement (by Nov 5)
 > 2. Clear room — Lab team (this week)
 
-See [`examples/demo.md`](examples/demo.md) for the full side-by-side comparison including Narrative mode.
+See [`examples/demo.md`](examples/demo.md) for the short fictional snippet, plus two full real-world three-mode examples built from publicly licensed W3C transcripts (both under the W3C Software and Document License):
 
-## Context-first workflow
+- **Chinese:** [`examples/w3c-chinese-ig-2019-05-11/`](examples/w3c-chinese-ig-2019-05-11/) — W3C Chinese Web IG MiniApp/QuickApp standardization workshop (~15 KB, 13 topics)
+- **English:** [`examples/w3c-ccg-2025-04-01/`](examples/w3c-ccg-2025-04-01/) — W3C CCG weekly call on Identity in AT Protocol (~66 KB, 7 overlapping chunks)
+
+## Context-first & anti-forgetting workflow
 
 Before writing anything, the skill looks around your workspace for project materials: earlier minutes, slide decks, proposals, glossaries, or progress notes. Reading those first helps it use the project's actual terminology and pick up where the last meeting left off. If it cannot locate the project folder, it asks instead of guessing.
 
-The output language automatically follows the transcript: English transcripts yield English minutes, Chinese transcripts yield Chinese minutes.
+For long 1–3 hour meetings (>15,000 characters), `scripts/prep_transcript.py` automatically cleans `.docx`/`.srt`/`.md`/`.txt` transcripts and splits them into ~10,000-character overlapping chunks with a `manifest.md` checklist. The agent extracts a structured issue ledger chunk by chunk before merging and checking final-third coverage, numbers, and open questions.
+
+The output language automatically follows the transcript: English transcripts yield English minutes (see `references/en.md`), Chinese transcripts yield Chinese minutes.
 
 ## Install
 
@@ -85,14 +90,18 @@ If you only want the Word formatter without using an agent:
 
 ```bash
 python -m pip install "python-docx>=1.0"
-python scripts/md2docx.py draft.md out.docx --check            # Chinese layout
-python scripts/md2docx.py notes.md out.docx --lang en --check  # English layout
+python scripts/md2docx.py draft.md out.docx --check --lint --mode inductive   # Chinese layout + lint
+python scripts/md2docx.py draft.md --lint-only --mode brief                   # Read-only content lint
+python scripts/md2docx.py notes.md out.docx --lang en --check                 # English layout
+python scripts/prep_transcript.py long_recording.docx                         # Measure & chunk long transcripts
 ```
 
-The `--check` flag reopens the generated `.docx` and checks every paragraph for font family, font size, line spacing, indentation, paragraph spacing, and emphasis colors, exiting non-zero if anything drifts.
+- `--check` reopens the generated `.docx` and verifies A4 page size, margins, Word Navigation Pane outline levels (`w:outlineLvl`), font family, font size, line spacing, indentation, paragraph spacing, and emphasis colors, exiting non-zero if anything drifts.
+- `--lint` runs a read-only content audit (officialese, empirical AI-tone tells, emphasis >10 spans, leftover personal titles in `inductive` mode, `brief` length/todo checks, and a summary of all `TBD` / `待确认` items) without auto-rewriting text or using debunked heuristics like sentence-length variance.
 
 ## Word layout defaults
 
+- **Page & navigation:** A4 (`210 × 297 mm`), 25.4 mm top/bottom and 31.8 mm left/right margins; H1/H2 write OOXML `w:outlineLvl` + `keep_with_next` so Word's Navigation Pane works out of the box.
 - **Chinese (`--lang zh`, default):** 12pt SimSun (宋体) body with Times New Roman for Latin text, exact 28pt line spacing, 2-character first-line indent; title and H1 in 16pt bold SimHei (黑体), H2 in 14pt bold SimHei.
 - **English (`--lang en`):** Times New Roman throughout, no first-line indent, 6pt space after paragraphs, exact 28pt line spacing, same heading sizes.
 - **Emphasis:** `**text**` renders as black bold; `==text==` renders as blue bold (`#0000FF`), intended only for decisions that change action.
@@ -107,14 +116,21 @@ As a quick rule: use cloud transcription when you need multi-speaker labels; use
 
 ```text
 meeting-minutes/
-├── SKILL.md                     # modes, rules, workflow, English quick reference
+├── SKILL.md                     # modes, rules, long-meeting workflow
 ├── references/
 │   ├── modes.md                 # mode criteria, examples, and conversion tips
-│   ├── writing.md               # tone checklist, avoiding officialese, handling criticism
+│   ├── writing.md               # evidence-based de-AI whitelist, guardrails, handling criticism
 │   ├── transcription.md         # audio-to-text routes and commands
-│   └── docx-format.md           # Word formatting spec and supported Markdown syntax
-├── scripts/md2docx.py           # Markdown -> docx converter (python-docx only)
-└── examples/demo.md             # one transcript rendered in all three modes
+│   ├── docx-format.md           # A4/outline Word spec, supported Markdown, --check & --lint
+│   └── en.md                    # full English operating guide
+├── scripts/
+│   ├── prep_transcript.py       # transcript sizing, .docx/.srt cleanup, long-meeting chunking
+│   └── md2docx.py               # Markdown -> A4 docx converter, format checker & content linter
+├── tests/test_scripts.py        # automated tests for scripts
+└── examples/
+    ├── demo.md                  # short fictional transcript in all three modes
+    ├── w3c-chinese-ig-2019-05-11/ # real Chinese W3C workshop in all three modes
+    └── w3c-ccg-2025-04-01/      # real English W3C CCG call in all three modes
 ```
 
 ## Notes and limits
@@ -125,4 +141,4 @@ meeting-minutes/
 
 ## License
 
-MIT. All names, organizations, projects, and figures in the examples are fictional.
+MIT. Names, organizations, projects, and figures in `examples/demo.md` are fictional; the two real-world W3C examples under `examples/w3c-*/` are adapted from public W3C meeting archives under the W3C Software and Document License (see each folder's README for attribution).
